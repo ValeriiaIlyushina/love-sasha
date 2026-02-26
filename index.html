@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Люблю Сашеньку</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{ --glass: rgba(0,0,0,.35); --glass2: rgba(0,0,0,.20); --text:#fff; }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      font-family:"Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background-image:
+        linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35)),
+        url("img/bg.jpg");
+      background-size:cover; background-position:center; background-repeat:no-repeat;
+      display:grid; place-items:center; padding:24px;
+    }
+    .card{
+      width:min(900px,100%); border-radius:28px;
+      background:linear-gradient(135deg,var(--glass),var(--glass2));
+      backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+      box-shadow:0 25px 60px rgba(0,0,0,.35);
+      padding:34px 28px; text-align:center;
+    }
+    h1{
+      font-family:"Marck Script",cursive;
+      font-size:clamp(44px,6vw,86px);
+      margin:0 0 10px;
+      text-shadow:0 10px 35px rgba(0,0,0,.45);
+    }
+    .subtitle{ font-size:clamp(14px,2vw,18px); opacity:.92; margin-bottom:22px; }
+    .timer{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:12px; }
+    .tile{ padding:16px 12px; border-radius:18px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.14); }
+    .num{ font-size:clamp(26px,4vw,44px); font-weight:600; line-height:1.1; }
+    .label{ font-size:13px; opacity:.9; margin-top:6px; letter-spacing:.6px; text-transform:uppercase; }
+    .note{ margin-top:18px; font-size:13px; opacity:.85; }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>Люблю Сашеньку</h1>
+    <div class="subtitle">Отсчёт времени до нашей встречи</div>
+
+    <section class="timer" aria-label="Таймер">
+      <div class="tile"><div class="num" id="d">—</div><div class="label">Дней</div></div>
+      <div class="tile"><div class="num" id="h">—</div><div class="label">Часов</div></div>
+      <div class="tile"><div class="num" id="m">—</div><div class="label">Минут</div></div>
+      <div class="tile"><div class="num" id="s">—</div><div class="label">Секунд</div></div>
+    </section>
+
+    <div class="note" id="msg"></div>
+  </main>
+
+  <script>
+    const meetingISO = "2026-03-03T18:00:00+03:00";
+
+    const target = new Date(meetingISO).getTime();
+    const elD = document.getElementById("d");
+    const elH = document.getElementById("h");
+    const elM = document.getElementById("m");
+    const elS = document.getElementById("s");
+    const elMsg = document.getElementById("msg");
+
+    function pad(n){ return String(n).padStart(2, "0"); }
+
+    function tick(){
+      if (isNaN(target)) {
+        elMsg.textContent = "Проверь формат даты meetingISO в index.html";
+        return;
+      }
+      let diff = target - Date.now();
+      if (diff <= 0){
+        elD.textContent = "0"; elH.textContent = "00"; elM.textContent = "00"; elS.textContent = "00";
+        elMsg.textContent = "Время встречи наступило 💛";
+        return;
+      }
+      const sec = Math.floor(diff / 1000);
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const minutes = Math.floor((sec % 3600) / 60);
+      const seconds = sec % 60;
+
+      elD.textContent = String(days);
+      elH.textContent = pad(hours);
+      elM.textContent = pad(minutes);
+      elS.textContent = pad(seconds);
+      elMsg.textContent = `Дата встречи: ${new Date(target).toLocaleString("ru-RU")}`;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
